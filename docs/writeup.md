@@ -40,8 +40,8 @@ Every row in `results.csv` carries the decision reason. Every matched or needs-r
 
 | Outcome | Reviews |
 | --- | --- |
-| Matched, high | 21 |
-| Matched, medium | 10 |
+| Matched, high | 19 |
+| Matched, medium | 12 |
 | Needs review (low) | 5 (R06, R18, R19, R21, R23) |
 | No match | 4 (R28, R30, R31, R32) |
 
@@ -56,7 +56,7 @@ All 40 reviews have exactly one outcome and a reason (PRD R1, R2). The tests pas
 | **R19** Patricia Nguyen | Needs review | J040 scores 65 and J039 scores 55. J039 has a click 0.2h before the review but its service doesn't match the text. A strong signal pointing at a weaker job is exactly when not to force a pick. |
 | **R29** Brian Wright | Medium, J029 | The name is exact and the service matches, but the link was clicked *after* the review was posted. That contradiction keeps it at medium. |
 | **R34** Vincent Romano | High, J032 | High only because "Sparkle Plumbing" (a competitor named in the text) hits the plumbing keyword, which happens to match J032. Without those 20 points it would be medium. The keyword lists have no notion of other businesses. |
-| **R03** and **R07** (Jennifer Walsh, "Jenifer Walsh") | High and medium, both J003 | The typo (R07, close name +30) lowers the score to 50. Two reviews of one job are allowed (PRD R8). R29 and R38 ("Mary Wright" writing about her son Brian) also share J029. |
+| **R03** and **R07** (Jennifer Walsh, "Jenifer Walsh") | Medium and medium, both J003 | R03's click is 59 days old, which is older than the 7-day tier, so it is capped at medium. R07's typo (close name +30) lowers its score to 50. Both rows carry `shared job: also matched by …`. Two reviews of one job are allowed (PRD R8). R29 and R38 ("Mary Wright" writing about her son Brian) also share J029, and both rows carry the same flag. |
 | **R37** Lisa Stevens | Medium, J035 "Lisa O'Connor" | No job has this name. Only the email local part (`lstevens@...`) and a click 0.5h earlier point at J035. Medium because the identity is not a name. |
 | **R33** ACME Industries Inc | High, J031 "ACME Industries" | The business suffix is stripped, so the names match exactly. |
 | **R36** Rebecca Stone | High, J034 | J034 is `estimate_only`, yet it is the right job (name plus a click 0.2h before the review). Excluding such jobs would have lost it (PRD R6). |
@@ -64,13 +64,13 @@ All 40 reviews have exactly one outcome and a reason (PRD R1, R2). The tests pas
 
 ## Limits
 
-- **The thresholds and weights were chosen after looking at the scores of these 40 reviews, with no labels.** The 21/10/5/4 split looks good here by construction. "High" is not proven correct.
+- **The thresholds and weights were chosen after looking at the scores of these 40 reviews, with no labels.** The 19/12/5/4 split looks good here by construction. "High" is not proven correct.
 - **Service keywords are a short list**, and they match word beginnings, so unrelated words can hit them (R34 above). A classifier would be the upgrade.
 - **5 of 40 reviews (12.5%) go to a person.** PRD open question 1 asks whether about 10% is acceptable. A tighter margin would shrink the queue and let R18, R19 and R21 through as matched. That is a business decision, not a coding one.
-- **Two pairs of reviews resolve to one job each** (R03/R07 and R29/R38). The PRD allows it, but a person should confirm.
+- **Two pairs of reviews resolve to one job each** (R03/R07 and R29/R38). The matcher flags both rows of each pair with `shared job: also matched by …` and does not change their confidence. The PRD allows two reviews of one job, but a person should confirm.
 - **The mutation counts are not in the repo.** An external harness (not committed) made 296 small changes to the matcher and the tests caught all but 15, which were judged to have no effect on behavior. Those numbers are as reported, not repo-verifiable. What the repo does show: breaking a click weight or a name weight makes `test_matcher.py` fail.
 
-- **`test_matcher.py` mostly pins today's results.** Its 21/10/5/4 counts and per-review expectations are a regression snapshot of this sample, not a measure of accuracy. R34 is the weak spot of the "high" label: score 75, no runner-up, and the evidence includes a keyword hit that came from a competitor.
+- **`test_matcher.py` mostly pins today's results.** Its 19/12/5/4 counts and per-review expectations are a regression snapshot of this sample, not a measure of accuracy. R34 is the weak spot of the "high" label: score 75, no runner-up, and the evidence includes a keyword hit that came from a competitor.
 - **The future-date rule uses the real clock.** Reviews dated after today are junk, so R28 stops being caught by that rule once today passes 2027-02-15. Its "test review" text still catches it, and no other review is future-dated.
 
 ## What I'd do next
