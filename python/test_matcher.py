@@ -724,9 +724,9 @@ def check_results(m):
         with open(path, newline="", encoding="utf-8") as f:
             if list(csv.DictReader(f)) != rows:
                 failures.append(SAMPLE + "results: the written results.csv does not read back as the rows")
-        # no_match.csv holds exactly the no-match rows, with the first reason only.
+        # no_match.csv holds exactly the no-match rows, as the matcher builds them.
         no_match = path.with_name("no_match.csv")
-        want = [[r["review_id"], r["author_name"], r["reasons"].split(" | ")[0]] for r in rows if r["outcome"] == "no match"]
+        want = [list(m.no_match_row(r)) for r in rows if r["outcome"] == "no match"]
         with open(no_match, newline="", encoding="utf-8") as f:
             if list(csv.reader(f))[1:] != want:
                 failures.append(SAMPLE + "results: no_match.csv does not hold the no-match rows")

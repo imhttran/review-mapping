@@ -87,6 +87,11 @@ def result_rows(reviews, jobs, now=None):
     return rows
 
 
+def no_match_row(r):
+    """A no_match.csv line. The first entry of reasons is why the review got no match; the rest are the top candidate's signals."""
+    return (r["review_id"], r["author_name"], r["reasons"].split(" | ")[0])
+
+
 def write_results(path=RESULTS_PATH):
     """Write results.csv and no_match.csv from the current matcher output."""
     rows = result_rows(load_reviews(), load_jobs())
@@ -97,8 +102,7 @@ def write_results(path=RESULTS_PATH):
     with open(Path(path).with_name("no_match.csv"), "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(("review_id", "author_name", "reason"))
-        # The first entry of reasons is why the review got no match; the rest are the top candidate's signals.
-        writer.writerows((r["review_id"], r["author_name"], r["reasons"].split(" | ")[0]) for r in rows if r["outcome"] == "no match")
+        writer.writerows(no_match_row(r) for r in rows if r["outcome"] == "no match")
     return rows
 
 

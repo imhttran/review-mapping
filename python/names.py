@@ -16,11 +16,15 @@ BUSINESS_SUFFIXES = {"inc", "llc", "ltd", "corp"}
 GENERATIONS = {"jr", "sr"}
 
 def levenshtein(a, b):
-    """Edit distance: how many single-letter inserts, deletes or substitutions turn a into b."""
-    prev = list(range(len(b) + 1))
+    """Edit distance: how many single-letter inserts, deletes or substitutions turn a into b.
+    Used for typos in name_match ("Jenifer" vs "Jennifer" is 1, so it is a "close" match)."""
+    # Dynamic programming over prefixes: prev[j] is the distance between a[:i-1] and b[:j].
+    # Only one row is kept at a time, so memory is O(len(b)).
+    prev = list(range(len(b) + 1))  # row for an empty a: j inserts
     for i, x in enumerate(a, 1):
-        cur = [i]
+        cur = [i]  # column for an empty b: i deletes
         for j, y in enumerate(b, 1):
+            # Cheapest of: delete x (prev[j]+1), insert y (cur[-1]+1), or substitute (prev[j-1], free if x == y).
             cur.append(min(prev[j] + 1, cur[-1] + 1, prev[j - 1] + (x != y)))
         prev = cur
     return prev[-1]
