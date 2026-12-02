@@ -396,20 +396,29 @@ def decide(review, jobs, now=None):
                      candidates, top, top["job_id"])
 
 
-RESULT_COLUMNS = ("review_id", "author_name", "outcome", "confidence", "job_id", "customer_name", "runner_up", "reasons")
+RESULT_COLUMNS = ("review_id", "author_name", "outcome", "confidence", "job_id", "customer_id", "customer_name", "runner_up", "reasons")
+
+
+def customer_id(job):
+    """The customer key is the phone number: one per customer in the sample, never blank. Name is
+    not used, because two customers share a name (John Smith) and one customer has two names
+    (Sarah Johnson / Sarah Chen on 555-0101). Blank phone -> "" (none in the sample).
+    ponytail: no normalization of phone formats; add digits-only matching if the feed mixes formats."""
+    return (job.get("customer_phone") or "").strip()
 RESULTS_PATH = DATA.parent / "docs" / "findings" / "results.csv"
 
 
 def result_rows(reviews, jobs, now=None):
     """One row per review, in input order. job_id and customer_name are filled only for a matched review."""
-    customer = {j["job_id"]: j["customer_name"] for j in jobs}
+    jobs_by_id = {j["job_id"]: j for j in jobs}
     rows = []
     for review in reviews:
         d = decide(review, jobs, now)
+        job = jobs_by_id.get(d["job_id"], {})
         rows.append({
             "review_id": review["review_id"], "author_name": review["author_name"],
             "outcome": d["outcome"], "confidence": d["confidence"],
-            "job_id": d["job_id"] or "", "customer_name": customer.get(d["job_id"], ""),
+            "job_id": d["job_id"] or "", "customer_id": customer_id(job), "customer_name": job.get("customer_name", ""),
             "runner_up": d["runner_up"] or "", "reasons": " | ".join(d["reasons"]),
         })
     # A job claimed by two reviews is flagged, not downgraded: one job can have a Google and a

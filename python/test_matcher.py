@@ -662,7 +662,7 @@ def check_results(m):
     reviews, jobs = m.load_reviews(), m.load_jobs()
     rows = m.result_rows(reviews, jobs)
     job_ids = {j["job_id"]: j["customer_name"] for j in jobs}
-    columns = ("review_id", "author_name", "outcome", "confidence", "job_id", "customer_name", "runner_up", "reasons")
+    columns = ("review_id", "author_name", "outcome", "confidence", "job_id", "customer_id", "customer_name", "runner_up", "reasons")
     if tuple(m.RESULT_COLUMNS) != columns:
         failures.append("results: columns are %r" % (m.RESULT_COLUMNS,))
     if [r["review_id"] for r in rows] != [r["review_id"] for r in reviews]:
@@ -692,6 +692,14 @@ def check_results(m):
     by_id = {r["review_id"]: r for r in rows}
     if "shared job: also matched by R07" not in by_id["R03"]["reasons"] or "R03" not in by_id["R07"]["reasons"]:
         failures.append("results: R03 and R07 share J003 but are not flagged")
+    # The customer key is the job's phone. Sarah Johnson (R01) and Sarah Chen (R14) share 555-0101, so one customer.
+    phone = {j["job_id"]: j["customer_phone"].strip() for j in jobs}
+    for r in rows:
+        if r["outcome"] == "matched" and r["customer_id"] != phone[r["job_id"]]:
+            failures.append("results: %s customer_id %r is not the phone of %s" % (r["review_id"], r["customer_id"], r["job_id"]))
+    if by_id["R01"]["customer_id"] != "555-0101" or by_id["R14"]["customer_id"] != "555-0101":
+        failures.append("results: R01 and R14 should share customer 555-0101, got %r and %r"
+                        % (by_id["R01"]["customer_id"], by_id["R14"]["customer_id"]))
     # A comma, quote and newline in a reason survive the CSV round trip.
     tricky = [dict(rows[0], reasons='a, "b"\nc | d')]
     buf = io.StringIO(newline="")

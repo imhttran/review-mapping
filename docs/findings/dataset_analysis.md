@@ -47,7 +47,7 @@ Text signals are sparse. Two reviews name a crew member (R39 "Eric", R40 "Marcus
 
 - **No shared key.** `reviews.csv` has no job ID, customer ID, email or phone. The only link is the matcher's decision, recorded in `results.csv`.
 - **Cardinality.** A review links to at most one job. A job can have several reviews. Of 40 reviews, 31 are matched to 29 distinct jobs. J003 and J029 each have two reviews.
-- **Customers.** There is no customer table. Customer details repeat across job rows, so repeat customers are found by name, email or phone (J001, J014 and J015 share phone `555-0101`). Reviews carry no customer fields, so they connect only through the job.
+- **Customers.** There is no customer table. Customer details repeat across job rows, so the phone number is the customer key (`customer_id` in `results.csv`). J001, J014 and J015 share `555-0101`, so Sarah Johnson and Sarah Chen are one customer. Reviews carry no customer fields, so they connect only through the job.
 - **Diagram.** [relationship_diagram.md](relationship_diagram.md) has the Mermaid ER diagram.
 
 ## Matching-relevant findings

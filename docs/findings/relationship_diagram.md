@@ -4,14 +4,14 @@
 
 ```mermaid
 erDiagram
-    CUSTOMER ||--o{ JOB : "has (inferred from name, email, phone)"
+    CUSTOMER ||--o{ JOB : "has (customer_id = phone)"
     JOB ||--o{ REVIEW_MATCH : "0..n reviews"
     REVIEW ||--o| REVIEW_MATCH : "0..1 job"
 
     CUSTOMER {
+        string customer_id PK "phone"
         string customer_name
         string customer_email
-        string customer_phone
     }
     JOB {
         string job_id PK
@@ -29,6 +29,7 @@ erDiagram
     REVIEW_MATCH {
         string review_id FK
         string job_id FK "blank when needs review or no match"
+        string customer_id FK "phone, blank when no job"
         string confidence "high, medium, low, none"
         string reasons
     }
@@ -36,4 +37,4 @@ erDiagram
 
 - **Reviews to jobs:** each review has at most one job. 31 of 40 reviews are matched, and 9 are not (5 need review, 4 have no match).
 - **Jobs to reviews:** a job can have several reviews. The 31 matches cover 29 distinct jobs. J003 and J029 each have two reviews.
-- **Customer:** there is no customer table. Job rows repeat customer details, and repeat customers are grouped by name, email or phone. Reviews have no customer fields, so they connect only through the job.
+- **Customer:** there is no customer table. Job rows repeat customer details, and repeat customers share a phone number, which is the `customer_id` in `results.csv`. Reviews have no customer fields, so they connect only through the job.

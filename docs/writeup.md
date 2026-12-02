@@ -8,7 +8,7 @@ Run it: `python3 python/matcher.py` writes `docs/findings/results.csv` and `docs
 
 A review has an author name, a time, a rating and free text. A job has a customer, dates, a service, a crew member and, sometimes, a click on the review link. The matcher is a small set of rules, because there are no labels to train on and every decision has to be explainable out loud.
 
-The two CSVs share no key. A review links to at most one job, and a job can have several reviews. The link exists only as the matcher's output in `results.csv`. Customers have no table of their own; they are inferred from the job rows. The diagram is in [findings/relationship_diagram.md](findings/relationship_diagram.md).
+The two CSVs share no key. A review links to at most one job, and a job can have several reviews. The link exists only as the matcher's output in `results.csv`. Customers have no table of their own. The customer key is the phone number, which is the `customer_id` column in `results.csv`; repeat customers share it. The diagram is in [findings/relationship_diagram.md](findings/relationship_diagram.md).
 
 For each review:
 
