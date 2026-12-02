@@ -22,3 +22,6 @@ data/analysis.ipynb
 
 # Java build output
 java/out/
+
+# Editor settings (per-machine)
+.vscode/
