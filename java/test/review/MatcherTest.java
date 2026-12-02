@@ -59,11 +59,11 @@ public final class MatcherTest {
     private static void sampleChecks() throws Exception {
         Path data = Path.of("data");
         Path committed = Path.of("docs/findings");
-        // Write to a temp folder, then compare bytes with the committed files.
+        // Write to a temp folder, then compare bytes with the Python output (make testJava runs python3 python/matcher.py first).
         Path tmp = Files.createTempDirectory("matcher-check");
         String summary = Main.run(data, tmp, Instant.now());
         check(java.util.Arrays.equals(Files.readAllBytes(tmp.resolve("results-j.csv")), Files.readAllBytes(committed.resolve("results.csv"))),
-                "results-j.csv differs from docs/findings/results.csv (Python's output)");
+                "results-j.csv differs from docs/findings/results.csv (Python's output; run python3 python/matcher.py first)");
         check(java.util.Arrays.equals(Files.readAllBytes(tmp.resolve("no_match.csv")), Files.readAllBytes(committed.resolve("no_match.csv"))),
                 "no_match.csv differs from docs/findings/no_match.csv");
         check(summary.equals("19 matched (high), 12 matched (medium), 5 needs review, 4 no match"), "summary is " + summary);
