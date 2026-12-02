@@ -10,7 +10,7 @@ from names import name_match, normalize
 
 # --- Phase 3: scoring ---------------------------------------------------------
 # Each signal adds points with a reason. Scoring ranks candidates; it never picks an outcome.
-# ponytail: the weights, click tiers and service map are tuned on the 40-review sample with
+# Limit: the weights, click tiers and service map are tuned on the 40-review sample with
 # no labels, so they may be overfit. Upgrade path: tune from reviewer corrections.
 NAME_POINTS = {"exact": 40, "close": 30, "partial": 15}
 EMAIL_POINTS = 30

@@ -53,7 +53,7 @@ def customer_id(job):
     """The customer key is the phone number: one per customer in the sample, never blank. Name is
     not used, because two customers share a name (John Smith) and one customer has two names
     (Sarah Johnson / Sarah Chen on 555-0101). Blank phone -> "" (none in the sample).
-    ponytail: no normalization of phone formats; add digits-only matching if the feed mixes formats."""
+    Limit: no normalization of phone formats; add digits-only matching if the feed mixes formats."""
     return (job.get("customer_phone") or "").strip()
 RESULTS_PATH = DATA.parent / "docs" / "findings" / "results.csv"
 

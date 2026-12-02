@@ -4,7 +4,7 @@ from scoring import CLICK_AFTER_REVIEW, score_candidates
 
 
 # --- Phase 4: confidence and outcomes ------------------------------------------
-# ponytail: these thresholds were chosen after seeing the scores of 40 reviews, so the sample
+# Limit: these thresholds were chosen after seeing the scores of 40 reviews, so the sample
 # split looks good by construction. Upgrade path: tune from reviewer corrections.
 NO_MATCH_FLOOR = 40   # a top score under this is too thin to name a job
 REVIEW_MARGIN = 10    # top two within this many points: needs review
@@ -67,7 +67,7 @@ def decide(review, jobs, now=None):
         causes.append("a signal contradicts the match (%s)" % contradiction)
     clicked = {j["job_id"]: j["review_link_clicked_at"] for j in jobs}
     if clicked[top["job_id"]] is not None and not any(signal == "click" for signal, _, _ in top["reasons"]):
-        # ponytail: a click older than the last click tier (7 days) earns nothing, so a stale click
+        # Limit: a click older than the last click tier (7 days) earns nothing, so a stale click
         # is weak evidence. Only the top candidate is checked.
         causes.append("link clicked more than 7 days before the review, too old to count")
     if top["score"] < HIGH_SCORE:

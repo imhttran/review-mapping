@@ -49,4 +49,4 @@ flowchart TD
 ## Notes
 
 - Timing can beat an exact name match: a name-only hit is worth 40, and a click within the hour is worth 40 on its own.
-- The weights and thresholds are tuned on the 40-review sample without labels, so they may be overfit (see the `ponytail:` comments in `matcher.py`).
+- The weights and thresholds are tuned on the 40-review sample without labels, so they may be overfit (see the `Limit:` comments in `matcher.py`).

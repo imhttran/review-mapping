@@ -9,7 +9,7 @@ Status: **Open**, **Partly done**, or **Done** (checked in the repo).
 | --- | ------------------------------------------------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------- | ------ |
 | G1  | The tests fail on any data other than the original sample           | High     | Open        | Keep the sample-specific checks, but make the failure message say so                         | S      |
 | G2  | The data is not in the repo, so the project can't run as cloned     | High     | Partly done | README Run section names it, but only under Inputs. Move the note to the top of Run          | S      |
-| G3  | Weights and thresholds were tuned on the 40 reviews, with no labels | Medium   | Partly done | `ponytail:` comments exist, and writeup Limits says so. Add the new 7-day stale-click cap (`matcher.py:386`) to the writeup | S / M  |
+| G3  | Weights and thresholds were tuned on the 40 reviews, with no labels | Medium   | Partly done | `Limit:` comments exist, and writeup Limits says so. Add the new 7-day stale-click cap (`matcher.py:386`) to the writeup | S / M  |
 | G4  | "Needs review" (5 reviews) has no output or next step               | Medium   | Open        | Decide: write `needs_review.csv`, or document that `results.csv` is the queue                | S      |
 | G5  | "No match" has no suggested action (discard vs. look up by hand)    | Low      | Open        | Skip unless the prompt asks                                                                  | S      |
 | G6  | `write_results` fails if `docs/findings/` is missing                | Low      | Open        | `mkdir(parents=True, exist_ok=True)` before writing (not in `write_results` yet)             | S      |
@@ -38,7 +38,7 @@ Status: **Open**, **Partly done**, or **Done** (checked in the repo).
 
 ### G3: Overfit thresholds
 
-`NO_MATCH_FLOOR`, `REVIEW_MARGIN`, `HIGH_SCORE`, `HIGH_MARGIN`, the click tiers and the service map were chosen after seeing the 40 scores. The `ponytail:` comments are at `matcher.py` lines 136, 190 and 323, and at line 386 for the stale-click cap added in `788d0d0`. The stale-click cap is new, and it changed two outcomes (R03 and R25 moved from high to medium), so it belongs in the writeup Limits too. The original gap note cited lines 190 and 323, which still point at the right comments.
+`NO_MATCH_FLOOR`, `REVIEW_MARGIN`, `HIGH_SCORE`, `HIGH_MARGIN`, the click tiers and the service map were chosen after seeing the 40 scores. The `Limit:` comments are at `matcher.py` lines 136, 190 and 323, and at line 386 for the stale-click cap added in `788d0d0`. The stale-click cap is new, and it changed two outcomes (R03 and R25 moved from high to medium), so it belongs in the writeup Limits too. The original gap note cited lines 190 and 323, which still point at the right comments.
 
 - **Fix (cheap):** Add a "Limits" bullet in `docs/writeup.md` quoting those comments, including the 7-day cap, so it is said out loud before the grader asks.
 - **Fix (better, optional):** Hand-label about 10 reviews from `results.csv` and report how many the matcher agrees with. This gives a number instead of a claim. It is not required by the prompt.

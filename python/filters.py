@@ -6,7 +6,7 @@ from names import normalize
 
 
 # --- Phase 2: filters ---------------------------------------------------------
-# ponytail: these lists are small and tuned to the 40-review sample. They err toward
+# Limit: these lists are small and tuned to the 40-review sample. They err toward
 # missing junk, because a wrongly junked review is dropped for good. Upgrade path: larger
 # lists, or a classifier fit on reviewer corrections.
 TEST_PHRASES = ("test review",)

@@ -12,7 +12,7 @@ NICKNAMES = {
     "jim": "james", "jen": "jennifer", "dave": "david", "dan": "daniel",
     "chris": "christopher", "liz": "elizabeth", "joe": "joseph", "steve": "stephen",
 }
-# ponytail: "co" is also dropped from a person's name (surname Co); fine for this sample.
+# Limit: "co" is also dropped from a person's name (surname Co); fine for this sample.
 BUSINESS_SUFFIXES = {"inc", "llc", "ltd", "corp", "co"}
 GENERATIONS = {"jr", "sr"}
 
@@ -85,7 +85,7 @@ def name_match(review_name, job_name):
         return "close", "extra name token"
 
     # 8. Typo in the first name or surname.
-    # ponytail: edit allowances are a guess tuned on 40 reviews; tune from reviewer corrections.
+    # Limit: edit allowances are a guess tuned on 40 reviews; tune from reviewer corrections.
     if len(r) == len(j) >= 2 and r[0][0] == j[0][0] and r[1:-1] == j[1:-1]:
         first_allowed = 1 if min(len(r[0]), len(j[0])) >= 5 else 0
         last_allowed = 2 if min(len(r[-1]), len(j[-1])) >= 6 else 1
