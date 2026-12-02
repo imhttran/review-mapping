@@ -19,3 +19,6 @@ data/analysis.ipynb
 
 #SOP
 .agent-sdlc/
+
+# Java build output
+java/out/
