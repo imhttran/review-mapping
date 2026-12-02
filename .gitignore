@@ -12,7 +12,6 @@ __pycache__/
 .DS_Store
 
 # Exercise data from the employer: not published. Put reviews.csv and jobs.csv in data/ to run.
-data/analysis.ipynb
 
 #SOP
 .agent-sdlc/
