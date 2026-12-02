@@ -18,6 +18,8 @@ Status: **Open**, **Partly done**, or **Done** (checked in the repo).
 | G9  | No timing or address signal beyond what `jobs.csv` has              | Info     | Done        | Writeup "What I'd do next" already notes the missing address                                 | —      |
 | G10 | Stale counts in the writeup and plan after the 788d0d0 changes      | High     | Done        | Writeup results table, R03 row, Limits lines; plan lines 66 and 68 now say 19 high / 12 medium | —      |
 | G11 | Writeup says R03/R07 and R29/R38 "resolve to one job each" without the new flag | Medium | Done | Writeup Limits and R03 row now mention `shared job: also matched by …` on both rows | —      |
+| G12 | The prompt asks for the customer too, but `results.csv` has no customer ID | High | Open | Add a `customer_id` column, keyed on phone (J001, J014, J015 share one) | S / M  |
+| G13 | Docs say repeat customers are grouped by phone, but the matcher never reads phone | High | Open | Add phone to the customer key (see G12), or correct the docs to say only name and email are used | S      |
 
 ## Details
 
@@ -91,10 +93,25 @@ Writeup line 70 says "Two pairs of reviews resolve to one job each (R03/R07 and 
 
 - **Fix:** Add "the matcher flags both rows with `shared job: also matched by …`" to that bullet.
 
+### G12: No customer ID in the output (new)
+
+The exercise prompt asks us to find "which job (and which customer) it's about" (`data/README.md`). `results.csv` gives `customer_name`, which is copied from the matched job row. There is no ID, so repeat customers are not grouped. R01 ("Sarah Johnson") and R14 ("Sarah Chen") are on the same phone (`555-0101`) and email, but the output shows two different names.
+
+- **Fix:** Build a customer key from `customer_phone` (standard library, a few lines), and add a `customer_id` column to `results.csv`. Phone is the most reliable key in the data. Check the other shared-phone cases, such as J005 and J087 (Olivia Reed, `555-0505`), before relying on it.
+- **Shortcut:** Keep the name, and say so in the writeup. That leaves the prompt's customer question only partly answered.
+
+### G13: Docs describe phone matching that the code doesn't do (new)
+
+`dataset_analysis.md` and `relationship_diagram.md` say repeat customers are grouped "by name, email or phone". `matcher.py` reads only `customer_name` and `customer_email`. A grep for `phone` in `matcher.py` returns nothing. The docs claim more than the code does.
+
+- **Fix:** Implement the phone key from G12 and keep the docs. Or correct the docs to say phone is recorded but not used.
+- The diagram also leaves a conflict rule open (G14, not yet logged): if two rows share a phone but have different names, which name wins?
+
 ## Recommended order
 
 1. G10 (stale counts in writeup and plan): the grader may check these against the CSV.
-2. G2 and G1 (README note, test message): protect the grader's first run.
+2. G12 and G13 (customer key, and the phone claim in the docs): the prompt asks for the customer, so this comes before the polish.
+3. G2 and G1 (README note, test message): protect the grader's first run.
 3. G3, G9 and G11 (writeup limits): get ahead of the questions on-site.
 4. G4 (decision on needs-review).
 5. G6 and G7 (small polish, one commit).

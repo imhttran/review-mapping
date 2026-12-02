@@ -8,6 +8,8 @@ Run it: `python3 python/matcher.py` writes `docs/findings/results.csv` and `docs
 
 A review has an author name, a time, a rating and free text. A job has a customer, dates, a service, a crew member and, sometimes, a click on the review link. The matcher is a small set of rules, because there are no labels to train on and every decision has to be explainable out loud.
 
+The two CSVs share no key. A review links to at most one job, and a job can have several reviews. The link exists only as the matcher's output in `results.csv`. Customers have no table of their own; they are inferred from the job rows. The diagram is in [findings/relationship_diagram.md](findings/relationship_diagram.md).
+
 For each review:
 
 1. **Junk filter.** Test reviews ("test review"), placeholder authors ("John Doe"), reviews posted in the future, and reviews about a service we don't offer (painting) get *no match* with a reason.
@@ -31,7 +33,7 @@ For each review:
 4. **Decide.** The first rule that fires wins:
    - **No match:** junk, no candidates, or the top score is under 40.
    - **Needs review (low):** the top two candidates are within 10 points.
-   - **Matched, medium:** a likely winner with doubt. The top identity is only a partial name, email or relative; a runner-up has a stronger identity; a signal on the top candidate contradicts it (a negative signal, or a click after the review); the score is under 60; or the margin is under 30.
+   - **Matched, medium:** a likely winner with doubt. The top identity is only a partial name, email or relative; a runner-up has a stronger identity; a signal on the top candidate contradicts it (a negative signal, or a click after the review); the top candidate's click is older than 7 days (it earns no points, so it is weak evidence); the score is under 60; or the margin is under 30. A job claimed by two reviews is flagged on both rows, and its confidence is not changed.
    - **Matched, high:** everything else.
 
 Every row in `results.csv` carries the decision reason. Every matched or needs-review row also carries the top candidate's signals with points and the runner-up (PRD R9), and a *needs review* row lists the runner-up's signals too. [`no_match.csv`](findings/no_match.csv) repeats the 4 no-match rows with only their reason.
