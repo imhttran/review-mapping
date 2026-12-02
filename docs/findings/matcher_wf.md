@@ -1,6 +1,6 @@
 # Matcher workflow
 
-How `decide()` in `python/matcher.py` turns one review into one outcome. The first rule that fires wins.
+How `decide()` in `python/decision.py` turns one review into one outcome. The first rule that fires wins.
 
 ```text
 decide(review, jobs)

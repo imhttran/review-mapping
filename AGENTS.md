@@ -45,6 +45,6 @@ The CSVs and the exercise prompt live in `data/` (alongside an exploratory `anal
 ## Conventions
 
 - Python 3 standard library only. No new dependencies.
-- One matcher script and one test script (`python/test_matcher.py`, run with `python3 python/test_matcher.py` or `python3 -m unittest` from the project root), both in `python/`. Keep matching rules readable and explainable over clever.
+- The matcher is `python/matcher.py`, with one module per phase in `python/` (`names.py`, `filters.py`, `scoring.py`, `decision.py`). One test script, `python/test_matcher.py`, run with `python3 python/test_matcher.py` or `python3 -m unittest` from the project root. Keep matching rules readable and explainable over clever. Keep matching rules readable and explainable over clever.
 - Every review gets either a job ID with a confidence level and a reason, or an explicit "no match" with a reason. Leaving a review unmatched is a valid result. Never force a match.
 - Keep one small assertion-based check covering the tricky cases (for example, timing beating an exact name match).

@@ -70,7 +70,7 @@ Each phase ends in something reviewable. Commit at each one so the progression i
 ## Technical choices
 
 - Python 3 standard library only. No dependencies to install on-site.
-- One matcher script and one test script (`python/test_matcher.py`), both in `python/`.
+- The matcher is `python/matcher.py`, with one module per phase in `python/`, and one test script (`python/test_matcher.py`).
 - Output CSV columns: `review_id, author_name, outcome, confidence, job_id, customer_name, runner_up, reasons` (reasons joined with ` | `).
 
 ## Risks

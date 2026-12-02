@@ -9,7 +9,7 @@ Match incoming customer reviews (Google, Facebook, etc.) to the home-service job
 | 1. Requirements | [docs/requirements/01-review-mapping.md](docs/requirements/01-review-mapping.md) | Done |
 | 2. Plan | [docs/plans/01-review-mapping.md](docs/plans/01-review-mapping.md) | Done |
 | 2a. Data analysis | [docs/findings/dataset_analysis.md](docs/findings/dataset_analysis.md) | Done |
-| 3. Implementation | [python/](python/) (`matcher.py`, `test_matcher.py`) | Done: all 6 phases |
+| 3. Implementation | [python/](python/) (`matcher.py`, `names.py`, `filters.py`, `scoring.py`, `decision.py`, `test_matcher.py`) | Done: all 6 phases |
 | 4. Results and writeup | [docs/writeup.md](docs/writeup.md), [results.csv](docs/findings/results.csv), [no_match.csv](docs/findings/no_match.csv) | Done |
 
 ## Run
@@ -18,7 +18,7 @@ Match incoming customer reviews (Google, Facebook, etc.) to the home-service job
 python3 python/matcher.py   # writes docs/findings/results.csv and docs/findings/no_match.csv
 python3 python/test_matcher.py   # assertion checks as unittest tests, ends with "OK"
 python3 -m unittest          # same tests, from the project root
-# MATCHER=/path/to/broken_copy.py python3 python/test_matcher.py   checks another copy of the matcher
+# MATCHER=python/broken_copy.py python3 python/test_matcher.py   checks another copy of the matcher (keep the copy in python/, its sibling modules are imported)
 ```
 
 ## Inputs

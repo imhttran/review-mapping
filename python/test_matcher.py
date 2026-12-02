@@ -1,7 +1,7 @@
 """Assertion checks for python/matcher.py, run as unittest tests.
 
   python3 python/test_matcher.py                  # or: python3 -m unittest   (from the project root)
-  MATCHER=/path/to/matcher.py python3 python/test_matcher.py   # check a broken copy (mutation test)
+  MATCHER=python/copy.py python3 python/test_matcher.py   # check a broken copy (mutation test); keep the copy in python/ so its sibling modules import
 
 One test per check group; a failing group prints one FAIL line per broken case.
 
