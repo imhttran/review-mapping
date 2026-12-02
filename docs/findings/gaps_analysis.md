@@ -9,7 +9,7 @@ Status: **Open**, **Partly done**, or **Done** (checked in the repo).
 | --- | ------------------------------------------------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------- | ------ |
 | G1  | The tests fail on any data other than the original sample           | High     | Open        | Keep the sample-specific checks, but make the failure message say so                         | S      |
 | G2  | The data is not in the repo, so the project can't run as cloned     | High     | Partly done | README Run section names it, but only under Inputs. Move the note to the top of Run          | S      |
-| G3  | Weights and thresholds were tuned on the 40 reviews, with no labels | Medium   | Partly done | `Limit:` comments exist, and writeup Limits says so. Add the new 7-day stale-click cap (`matcher.py:386`) to the writeup | S / M  |
+| G3  | Weights and thresholds were tuned on the 40 reviews, with no labels | Medium   | Partly done | `Limit:` comments renamed (`scoring.py`, `decision.py`, `filters.py`, `names.py`). The 7-day stale-click cap is in the writeup decision rules. Still no labels | S / M  |
 | G4  | "Needs review" (5 reviews) has no output or next step               | Medium   | Open        | Decide: write `needs_review.csv`, or document that `results.csv` is the queue                | S      |
 | G5  | "No match" has no suggested action (discard vs. look up by hand)    | Low      | Open        | Skip unless the prompt asks                                                                  | S      |
 | G6  | `write_results` fails if `docs/findings/` is missing                | Low      | Open        | `mkdir(parents=True, exist_ok=True)` before writing (not in `write_results` yet)             | S      |
@@ -20,6 +20,9 @@ Status: **Open**, **Partly done**, or **Done** (checked in the repo).
 | G11 | Writeup says R03/R07 and R29/R38 "resolve to one job each" without the new flag | Medium | Done | Writeup Limits and R03 row now mention `shared job: also matched by …` on both rows | —      |
 | G12 | The prompt asks for the customer too, but `results.csv` has no customer ID | High | Done | `customer_id` column added to `results.csv`, keyed on phone (`customer_id` in `customer_id()`) | —      |
 | G13 | Docs say repeat customers are grouped by phone, but the matcher never reads phone | High | Done | The matcher now keys customers on phone (see G12), so the docs are correct | —      |
+| G14 | `co` is dropped as a business suffix, so a surname Co would be stripped | Low | Done | Removed `co` from `BUSINESS_SUFFIXES`. `Acme Co` no longer matches `Acme`, and the test pins it | —      |
+| G15 | `test_matcher.py` is about 770 lines in one file | Info | Deferred | Keep one file: the README, `AGENTS.md` and the mutation check all name it. Split only if it keeps growing | —      |
+| G16 | Helpers and loaders had no docstrings | Low | Done | One-line docstrings added to `levenshtein`, `_has_word`, `_load`, `load_jobs`, `load_reviews`, `write_results`, `main` | —      |
 
 ## Details
 
@@ -105,7 +108,7 @@ The exercise prompt asks us to find "which job (and which customer) it's about" 
 `dataset_analysis.md` and `relationship_diagram.md` say repeat customers are grouped "by name, email or phone". `matcher.py` reads only `customer_name` and `customer_email`. A grep for `phone` in `matcher.py` returns nothing. The docs claim more than the code does.
 
 - **Fix:** Implement the phone key from G12 and keep the docs. Or correct the docs to say phone is recorded but not used.
-- The diagram also leaves a conflict rule open (G14, not yet logged): if two rows share a phone but have different names, which name wins?
+- The diagram also leaves a conflict rule open (a conflict rule, not yet logged): if two rows share a phone but have different names, which name wins?
 
 ## Recommended order
 
