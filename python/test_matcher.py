@@ -58,7 +58,7 @@ NAME_CASES = [
     ("John Smith Jr", "John Smith Jr", "exact", "same name"),
     ("Tom Anderson", "Tom Anderson", "exact", "same name"),
     ("Tom Anderson", "Thomas Anderson", "exact", "nickname"),
-    ("Acme Co", "Acme", "exact", "same name"),  # pins the accepted "co" suffix limit
+    ("Acme Co", "Acme", "none", None),  # "co" is a name token, not a business suffix (surname Co stays)
     ("Lisa O\u2019Connor", "Lisa OConnor", "exact", "same name"),  # curly apostrophe
     ("Jenifer Walsh", "Jennifer Walsh", "close", "typo"),
     ("Carlos Mendoza", "Carlos Mendez", "close", "typo"),

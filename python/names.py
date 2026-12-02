@@ -12,8 +12,7 @@ NICKNAMES = {
     "jim": "james", "jen": "jennifer", "dave": "david", "dan": "daniel",
     "chris": "christopher", "liz": "elizabeth", "joe": "joseph", "steve": "stephen",
 }
-# Limit: "co" is also dropped from a person's name (surname Co); fine for this sample.
-BUSINESS_SUFFIXES = {"inc", "llc", "ltd", "corp", "co"}
+BUSINESS_SUFFIXES = {"inc", "llc", "ltd", "corp"}
 GENERATIONS = {"jr", "sr"}
 
 def levenshtein(a, b):
