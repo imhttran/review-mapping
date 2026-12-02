@@ -15,14 +15,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Checks for the Java port, run from the project root:
+ * Tests for the Java port, run from the project root:
  *   javac -d java/out $(find java/src java/test -name '*.java')
- *   java -cp java/out review.MatcherChecks
+ *   java -cp java/out review.MatcherTest
  *
  * The first group checks behavior that does not depend on the sample. The second group pins the
  * 40-review sample (the same kind of check as [sample-specific] in python/test_matcher.py).
  */
-public final class MatcherChecks {
+public final class MatcherTest {
     private static int failures = 0;
     private static int checks = 0;
 

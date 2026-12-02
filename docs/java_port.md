@@ -11,12 +11,14 @@ Run these from the project root:
 ```text
 javac -d java/out $(find java/src java/test -name '*.java')
 java -cp java/out review.Main
-java -cp java/out review.MatcherChecks
+java -cp java/out review.MatcherTest
 ```
+
+Or run `make testJava`, which compiles and runs every check below.
 
 1. **Compile.** `javac` writes the `.class` files to `java/out/`, which is git-ignored.
 2. **Match.** `review.Main` reads `data/jobs.csv` and `data/reviews.csv`, and writes `docs/findings/results-j.csv` and `docs/findings/no_match.csv`. It prints one summary line, for example `19 matched (high), 12 matched (medium), 5 needs review, 4 no match`.
-3. **Check.** `review.MatcherChecks` prints `OK: N checks` when everything passes. It exits with status 1 and prints each failing check otherwise.
+3. **Test.** `review.MatcherTest` prints `OK: N checks` when everything passes. It exits with status 1 and prints each failing check otherwise.
 
 To write the output somewhere else, pass the folders as arguments: `java -cp java/out review.Main <dataDir> <outDir>`.
 
@@ -49,7 +51,7 @@ The phase boundaries are the same, so you can read the Java next to the Python a
 
 ## What the checks cover
 
-`MatcherChecks.java` has two groups:
+`MatcherTest.java` has two groups:
 
 1. **Name cases.** Accents, nicknames, curly apostrophes, business suffixes, typos, initials, swapped order, `co` as a name token, and `Jr`.
 2. **The 40-review sample.** It compares the generated files with the committed ones byte for byte, and checks the decisions the writeup discusses: R14, R18, R25, R03/R07 (shared job), R10, R37, R33, R28, R30 and the shared customer `555-0101`.
