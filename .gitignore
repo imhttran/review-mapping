@@ -19,3 +19,6 @@ data/analysis.ipynb
 
 #SOP
 .agent-sdlc/
+
+# Editor settings (per-machine)
+.vscode/
