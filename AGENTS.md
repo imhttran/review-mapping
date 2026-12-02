@@ -10,14 +10,14 @@ An interview take-home: map each review in `reviews.csv` to the job (and custome
 
 The project shows its progression through documents, then implementation and writeup.
 
-| Kind                | Location             | Naming                                                                    |
-| ------------------- | -------------------- | ------------------------------------------------------------------------- |
-| Requirements (PRDs) | `docs/requirements/` | `NN-<topic>.md`, for example `01-review-mapping.md`                       |
-| Plans               | `docs/plans/`        | `NN-<topic>.md`, using the same number and topic as the PRD it implements |
-| Data analysis       | `docs/findings/`     | `dataset_analysis.md`: profile of both CSVs and what it means for the matcher |
-| Writeup             | `docs/writeup.md`    | Approach, results and discussion cases. Numbers come from `results.csv` |
-| Results             | `docs/findings/results.csv`, `docs/findings/no_match.csv` | Written by `python3 python/matcher.py`. Never edit by hand |
-| EGM artifacts       | `docs/egm/`          | `egm_lite_checklist.md`, `egm_lite_alternatives.md`, and other EGM skill output |
+| Kind                | Location                                                  | Naming                                                                          |
+| ------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Requirements (PRDs) | `docs/requirements/`                                      | `NN-<topic>.md`, for example `01-review-mapping.md`                             |
+| Plans               | `docs/plans/`                                             | `NN-<topic>.md`, using the same number and topic as the PRD it implements       |
+| Data analysis       | `docs/findings/`                                          | `dataset_analysis.md`: profile of both CSVs and what it means for the matcher   |
+| Writeup             | `docs/writeup.md`                                         | Approach, results and discussion cases. Numbers come from `results.csv`         |
+| Results             | `docs/findings/results.csv`, `docs/findings/no_match.csv` | Written by `python3 python/matcher.py`. Never edit by hand                      |
+| EGM artifacts       | `docs/egm/`                                               | `egm_lite_checklist.md`, `egm_lite_alternatives.md`, and other EGM skill output |
 
 - Put every PRD in `docs/requirements/` and every plan in `docs/plans/`. Don't create them anywhere else.
 - Each plan links to its PRD, and each PRD links to its plan.
@@ -32,10 +32,10 @@ EGM artifact directory: docs/egm
 
 The CSVs and the exercise prompt live in `data/` (alongside an exploratory `analysis.ipynb`; `data/.venv` is local tooling).
 
-| File                             | Rows | Notes                                                                                                                                                                       |
-| -------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data/reviews.csv`        | 40   | `review_id, source, posted_at, author_name, rating, review_text`. No email or phone.                                                                                        |
-| `data/jobs.csv`       | 100  | `job_id, customer_*, service_city, service_type, job_started_at, review_requested_at, review_link_clicked_at, photo_count, job_status, crew_member`. Some fields are blank. |
+| File               | Rows | Notes                                                                                                                                                                       |
+| ------------------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/reviews.csv` | 40   | `review_id, source, posted_at, author_name, rating, review_text`. No email or phone.                                                                                        |
+| `data/jobs.csv`    | 100  | `job_id, customer_*, service_city, service_type, job_started_at, review_requested_at, review_link_clicked_at, photo_count, job_status, crew_member`. Some fields are blank. |
 
 - Treat both CSVs as read-only input. Never edit them.
 - The prompt mentions an address, but `jobs.csv` has only `service_city`.
