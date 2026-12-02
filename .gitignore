@@ -12,9 +12,6 @@ __pycache__/
 .DS_Store
 
 # Exercise data from the employer: not published. Put reviews.csv and jobs.csv in data/ to run.
-data/README.md
-data/jobs.csv
-data/reviews.csv
 data/analysis.ipynb
 
 #SOP
