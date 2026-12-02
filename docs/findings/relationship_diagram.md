@@ -1,5 +1,15 @@
 # Relationship between jobs and reviews
 
+> **How to view:** GitHub renders the Mermaid block below, and so does VS Code's Markdown preview. Nothing generates this file. Edit the diagram by hand, and keep it in step with `results.csv` and the customer key (`customer_id`, the phone number).
+
+To export a PNG (needs Node.js; the first run downloads Chromium), run from the project root:
+
+```
+npx -p @mermaid-js/mermaid-cli mmdc -i docs/findings/relationship_diagram.md -o docs/findings/relationship.png
+```
+
+`mmdc` reads the Markdown and writes one PNG per Mermaid block, numbered: `docs/findings/relationship-1.png`.
+
 `reviews.csv` and `jobs.csv` share no key. The link is the matcher's decision, recorded in `results.csv`, not a foreign key in the data.
 
 ```mermaid
