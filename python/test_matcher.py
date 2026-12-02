@@ -26,6 +26,7 @@ import csv
 import importlib.util
 import io
 import os
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -715,19 +716,20 @@ def check_results(m):
     writer.writerows(tricky)
     if list(csv.DictReader(io.StringIO(buf.getvalue(), newline=""))) != tricky:
         failures.append("results: a tricky reason does not round-trip through the CSV writer")
-    # The file on disk is what the matcher gives now (catches a stale results.csv).
-    on_disk = Path(__file__).resolve().parent.parent / "docs" / "findings" / "results.csv"
-    if not on_disk.exists():
-        failures.append(SAMPLE + "results: results.csv is missing (run python3 python/matcher.py)")
-    else:
-        with open(on_disk, newline="", encoding="utf-8") as f:
+    # Write both files to a temp folder, read them back and compare with the rows. Nothing is committed
+    # or read from docs/findings, so there is no stale file to guard against.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "results.csv"
+        m.write_results(path)
+        with open(path, newline="", encoding="utf-8") as f:
             if list(csv.DictReader(f)) != rows:
-                failures.append(SAMPLE + "results: results.csv is stale (run python3 python/matcher.py)")
-    # no_match.csv holds exactly the no-match rows of results.csv, with the first reason only.
-    no_match = on_disk.with_name("no_match.csv")
-    want = [[r["review_id"], r["author_name"], r["reasons"].split(" | ")[0]] for r in rows if r["outcome"] == "no match"]
-    if not no_match.exists() or list(csv.reader(open(no_match, newline="", encoding="utf-8")))[1:] != want:
-        failures.append(SAMPLE + "results: no_match.csv is missing or stale (run python3 python/matcher.py)")
+                failures.append(SAMPLE + "results: the written results.csv does not read back as the rows")
+        # no_match.csv holds exactly the no-match rows, with the first reason only.
+        no_match = path.with_name("no_match.csv")
+        want = [[r["review_id"], r["author_name"], r["reasons"].split(" | ")[0]] for r in rows if r["outcome"] == "no match"]
+        with open(no_match, newline="", encoding="utf-8") as f:
+            if list(csv.reader(f))[1:] != want:
+                failures.append(SAMPLE + "results: no_match.csv does not hold the no-match rows")
     return failures
 
 

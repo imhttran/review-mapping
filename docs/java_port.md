@@ -22,7 +22,7 @@ Or run `make testJava`, which compiles and runs every check below.
 
 To write the output somewhere else, pass the folders as arguments: `java -cp java/out review.Main <dataDir> <outDir>`.
 
-Step 2 overwrites `results-j.csv` and `no_match.csv`. Java's `results-j.csv` must match the committed Python `results.csv` byte for byte, so the check fails if the two versions drift. `no_match.csv` is shared by both versions and is not renamed.
+Step 2 overwrites `results-j.csv` and `no_match.csv`. Java's `results-j.csv` must match the Python `results.csv` byte for byte, so the check fails if the two versions drift. `results.csv` is generated, not committed: `make testJava` runs `python3 python/matcher.py` first, so run that before the Java check by hand. `no_match.csv` is shared by both versions and is not renamed.
 
 ## How the code is laid out
 
@@ -46,7 +46,7 @@ The phase boundaries are the same, so you can read the Java next to the Python a
 
 - **Types.** The Python code passes dictionaries. The Java code uses records, so a missing field is a compile error, not a `KeyError` at run time.
 - **Numbers in text.** Reasons such as `link clicked 0.2h before the review` use the same rounding as Python's `%.1f`. The Java code rounds the exact binary value half to even, which is why the output matches byte for byte.
-- **CSV.** Python's `csv` module is replaced by a small parser and writer in `Main.java`. The writer uses CRLF line endings and quotes only the fields that need it, to match the committed files.
+- **CSV.** Python's `csv` module is replaced by a small parser and writer in `Main.java`. The writer uses CRLF line endings and quotes only the fields that need it, to match the Python output.
 - **Dates.** A date with no time becomes midnight UTC, as in Python.
 
 ## What the checks cover
@@ -54,7 +54,7 @@ The phase boundaries are the same, so you can read the Java next to the Python a
 `MatcherTest.java` has two groups:
 
 1. **Name cases.** Accents, nicknames, curly apostrophes, business suffixes, typos, initials, swapped order, `co` as a name token, and `Jr`.
-2. **The 40-review sample.** It compares the generated files with the committed ones byte for byte, and checks the decisions the writeup discusses: R14, R18, R25, R03/R07 (shared job), R10, R37, R33, R28, R30 and the shared customer `555-0101`.
+2. **The 40-review sample.** It compares the generated files with the Python output byte for byte (`no_match.csv` with the committed copy), and checks the decisions the writeup discusses: R14, R18, R25, R03/R07 (shared job), R10, R37, R33, R28, R30 and the shared customer `555-0101`.
 
 The second group is the same kind of check as the `[sample-specific]` tests in `python/test_matcher.py`. It fails on other data by design.
 

@@ -13,5 +13,6 @@ runReviewJava:
 JAVA_TESTS := $(subst /,.,$(patsubst java/test/%.java,%,$(shell find java/test -name '*Test.java')))
 
 testJava:
+	python3 python/matcher.py
 	javac -d java/out $(shell find java/src java/test -name '*.java')
 	for t in $(JAVA_TESTS); do java -cp java/out $$t || exit 1; done
