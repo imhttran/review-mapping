@@ -7,7 +7,7 @@ Status: **Open**, **Partly done**, or **Done** (checked in the repo).
 
 | #   | Gap                                                                 | Priority | Status      | Recommendation                                                                               | Effort |
 | --- | ------------------------------------------------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------- | ------ |
-| G1  | The tests fail on any data other than the original sample           | High     | Open        | Keep the sample-specific checks, but make the failure message say so                         | S      |
+| G1  | The tests fail on any data other than the original sample           | High     | Done        | Sample checks carry a `[sample-specific]` tag in `test_matcher.py`, with a header note on what to do | —      |
 | G2  | The data is not in the repo, so the project can't run as cloned     | High     | Partly done | README Run section names it, but only under Inputs. Move the note to the top of Run          | S      |
 | G3  | Weights and thresholds were tuned on the 40 reviews, with no labels | Medium   | Partly done | `Limit:` comments renamed (`scoring.py`, `decision.py`, `filters.py`, `names.py`). The 7-day stale-click cap is in the writeup decision rules. Still no labels | S / M  |
 | G4  | "Needs review" (5 reviews) has no output or next step               | Medium   | Open        | Decide: write `needs_review.csv`, or document that `results.csv` is the queue                | S      |

@@ -30,6 +30,11 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# Checks that pin the 40-review sample carry this tag. On other data they fail on purpose:
+# the matcher can be right while these counts and expected jobs are not. Run
+# python3 python/matcher.py first, or ignore [sample-specific] failures.
+SAMPLE = "[sample-specific] "
+
 
 def load_matcher(path=None):
     path = path or Path(__file__).with_name("matcher.py")
@@ -238,14 +243,14 @@ def check_filters(m):
         failures.append("junk_reason default now: a 2026-05 review should not be junk")
     junk = sorted(r["review_id"] for r in reviews if m.junk_reason(r, now))
     if junk != ["R28", "R30", "R32"]:
-        failures.append("junk set over the sample = %s, wanted R28, R30, R32" % junk)
+        failures.append(SAMPLE + "junk set over the sample = %s, wanted R28, R30, R32" % junk)
 
     jobs = m.load_jobs()
     for r in reviews:
         _, out = m.eligible_jobs(r, jobs)
         named = sorted(j["job_id"] for j in out if m.name_match(r["author_name"], j["customer_name"])[0] != "none")
         if named != RULED_OUT.get(r["review_id"], []):
-            failures.append("eligible_jobs %s ruled out name candidates %s, wanted %s" % (r["review_id"], named, RULED_OUT.get(r["review_id"], [])))
+            failures.append(SAMPLE + "eligible_jobs %s ruled out name candidates %s, wanted %s" % (r["review_id"], named, RULED_OUT.get(r["review_id"], [])))
     if "J028" not in [j["job_id"] for j in m.eligible_jobs(by_id["R27"], jobs)[0]]:
         failures.append("eligible_jobs: J028 (same-day start) should be eligible for R27")
 
@@ -450,19 +455,20 @@ def check_scoring(m):
            [r[0] for r in m.score_candidates(rev(at=None), [job(review_link_clicked_at=ago(hours=1))])[0]["reasons"]], ["identity"])
 
     # Real reviews (sample-specific).
+    sample_expect = lambda label, got, want: expect(SAMPLE + label, got, want)
     reviews = dict((r["review_id"], r) for r in m.load_reviews())
     jobs = m.load_jobs()
     for rid, want in EXPECTED_TOP.items():
         c = m.score_candidates(reviews[rid], jobs)
-        expect("%s top candidate" % rid, (c[0]["job_id"], c[0]["score"]) if c else None, want)
+        sample_expect("%s top candidate" % rid, (c[0]["job_id"], c[0]["score"]) if c else None, want)
     for rid, top_two in AMBIGUOUS.items():
         c = m.score_candidates(reviews[rid], jobs)
-        expect("%s margin is small" % rid, c[0]["score"] - c[1]["score"] <= 10, True)
+        sample_expect("%s margin is small" % rid, c[0]["score"] - c[1]["score"] <= 10, True)
         if top_two:
-            expect("%s top two" % rid, set(x["job_id"] for x in c[:2]), top_two)
-    expect("R01 candidates", dict((c["job_id"], c["score"]) for c in m.score_candidates(reviews["R01"], jobs)),
+            sample_expect("%s top two" % rid, set(x["job_id"] for x in c[:2]), top_two)
+    sample_expect("R01 candidates", dict((c["job_id"], c["score"]) for c in m.score_candidates(reviews["R01"], jobs)),
            {"J001": 105, "J014": 65, "J015": 65, "J055": 15})
-    expect("R31 has no candidates", m.score_candidates(reviews["R31"], jobs), [])
+    sample_expect("R31 has no candidates", m.score_candidates(reviews["R31"], jobs), [])
     return failures
 
 
@@ -634,26 +640,27 @@ def check_decisions(m):
             failures.append("decide raised %r on %r" % (e, review))
 
     # Real reviews (sample-specific).
+    sample_expect = lambda label, got, want: expect(SAMPLE + label, got, want)
     reviews = dict((r["review_id"], r) for r in m.load_reviews())
     jobs = m.load_jobs()
     out = dict((rid, m.decide(r, jobs, now)) for rid, r in reviews.items())
-    expect("every review has one outcome", len(out), 40)
+    sample_expect("every review has one outcome", len(out), 40)
     for rid, job_id in EXPECTED_HIGH.items():
-        expect("%s high" % rid, (label(out[rid]), out[rid]["job_id"]), (("matched", "high"), job_id))
+        sample_expect("%s high" % rid, (label(out[rid]), out[rid]["job_id"]), (("matched", "high"), job_id))
     for rid, (job_id, causes_) in EXPECTED_MEDIUM.items():
-        expect("%s medium" % rid, (label(out[rid]), out[rid]["job_id"], all(has(out[rid], c) for c in causes_)),
+        sample_expect("%s medium" % rid, (label(out[rid]), out[rid]["job_id"], all(has(out[rid], c) for c in causes_)),
                (("matched", "medium"), job_id, True))
     for rid, pair in EXPECTED_REVIEW.items():
-        expect("%s needs review" % rid, (label(out[rid]), out[rid]["job_id"], tuple(j for j, _ in out[rid]["candidates"][:2])),
+        sample_expect("%s needs review" % rid, (label(out[rid]), out[rid]["job_id"], tuple(j for j, _ in out[rid]["candidates"][:2])),
                (("needs review", "low"), None, pair))
-        expect("%s is never high" % rid, out[rid]["confidence"] != "high", True)
+        sample_expect("%s is never high" % rid, out[rid]["confidence"] != "high", True)
     for rid, reason in EXPECTED_NO_MATCH.items():
-        expect("%s no match" % rid, (label(out[rid]), out[rid]["reasons"]), (("no match", "none"), [reason]))
+        sample_expect("%s no match" % rid, (label(out[rid]), out[rid]["reasons"]), (("no match", "none"), [reason]))
     totals = {}
     for d in out.values():
         totals[d["outcome"]] = totals.get(d["outcome"], 0) + 1
-    expect("totals", totals, {"matched": 31, "needs review": 5, "no match": 4})
-    expect("high count", sum(1 for d in out.values() if d["confidence"] == "high"), 19)
+    sample_expect("totals", totals, {"matched": 31, "needs review": 5, "no match": 4})
+    sample_expect("high count", sum(1 for d in out.values() if d["confidence"] == "high"), 19)
     return failures
 
 
@@ -711,16 +718,16 @@ def check_results(m):
     # The file on disk is what the matcher gives now (catches a stale results.csv).
     on_disk = Path(__file__).resolve().parent.parent / "docs" / "findings" / "results.csv"
     if not on_disk.exists():
-        failures.append("results: results.csv is missing (run python3 python/matcher.py)")
+        failures.append(SAMPLE + "results: results.csv is missing (run python3 python/matcher.py)")
     else:
         with open(on_disk, newline="", encoding="utf-8") as f:
             if list(csv.DictReader(f)) != rows:
-                failures.append("results: results.csv is stale (run python3 python/matcher.py)")
+                failures.append(SAMPLE + "results: results.csv is stale (run python3 python/matcher.py)")
     # no_match.csv holds exactly the no-match rows of results.csv, with the first reason only.
     no_match = on_disk.with_name("no_match.csv")
     want = [[r["review_id"], r["author_name"], r["reasons"].split(" | ")[0]] for r in rows if r["outcome"] == "no match"]
     if not no_match.exists() or list(csv.reader(open(no_match, newline="", encoding="utf-8")))[1:] != want:
-        failures.append("results: no_match.csv is missing or stale (run python3 python/matcher.py)")
+        failures.append(SAMPLE + "results: no_match.csv is missing or stale (run python3 python/matcher.py)")
     return failures
 
 
@@ -729,7 +736,7 @@ def check_loaders(m):
     failures = []
     jobs, reviews = m.load_jobs(), m.load_reviews()
     if (len(jobs), len(reviews)) != (100, 40):
-        failures.append("loaders: wanted 100 jobs and 40 reviews, got %d and %d" % (len(jobs), len(reviews)))
+        failures.append(SAMPLE + "loaders: wanted 100 jobs and 40 reviews, got %d and %d" % (len(jobs), len(reviews)))
     for rows, fields in ((jobs, ("job_started_at", "review_requested_at", "review_link_clicked_at")), (reviews, ("posted_at",))):
         for row in rows:
             for field in fields:
