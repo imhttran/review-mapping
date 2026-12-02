@@ -72,6 +72,7 @@ Each phase ends in something reviewable. Commit at each one so the progression i
 - Python 3 standard library only. No dependencies to install on-site.
 - The matcher is `python/`: one module per phase (`names.py`, `filters.py`, `scoring.py`, `decision.py`), `matcher.py` for loading, output and the entry point, and one test script (`python/test_matcher.py`).
 - Output CSV columns: `review_id, author_name, outcome, confidence, job_id, customer_id, customer_name, runner_up, reasons` (reasons joined with ` | `). `customer_id` groups jobs by customer, so a shared customer is visible in the output.
+- A Java reference port lives in `java/` (see [docs/java_port.md](../java_port.md)). It applies the same rules and writes `docs/findings/results-j.csv`, which must match `results.csv` byte for byte. It was added after the Python phases and is not part of the phase table above.
 
 ## Risks
 
