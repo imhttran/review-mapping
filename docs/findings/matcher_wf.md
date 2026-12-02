@@ -1,6 +1,8 @@
 # Matcher workflow
 
-How `decide()` in `python/matcher.py` turns one review into one outcome. The first rule that fires wins.
+How `decide()` in `python/decision.py` turns one review into one outcome. The first rule that fires wins.
+
+Modules: `names.py` (name matching), `filters.py` (junk and ruled-out jobs), `scoring.py` (signals and ranking), `decision.py` (outcome), `matcher.py` (loading, output, `customer_id`).
 
 ```text
 decide(review, jobs)
@@ -27,7 +29,8 @@ decide(review, jobs)
   else matched
        high   = exact/close name, score >= 60, margin >= 30,
                 no negative signal, no stronger-identity runner-up
-       medium = matched, but at least one of those fails; each failure is listed as a cause
+       medium = matched, but at least one of those fails; each failure is listed as a cause.
+                The top candidate's click is also a cause if it is older than 7 days (no points earned).
 ```
 
 ```mermaid
@@ -49,4 +52,6 @@ flowchart TD
 ## Notes
 
 - Timing can beat an exact name match: a name-only hit is worth 40, and a click within the hour is worth 40 on its own.
-- The weights and thresholds are tuned on the 40-review sample without labels, so they may be overfit (see the `ponytail:` comments in `matcher.py`).
+- The weights and thresholds are tuned on the 40-review sample without labels, so they may be overfit (see the `Limit:` comments in `scoring.py`, `decision.py`, `filters.py` and `names.py`).
+- A job claimed by two reviews is not downgraded. Both rows get `shared job: also matched by ...` in their reasons.
+- Each matched row carries `customer_id` (the job's phone number). Repeat customers share it.
