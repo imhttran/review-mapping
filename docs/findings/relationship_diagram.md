@@ -1,0 +1,39 @@
+# Relationship between jobs and reviews
+
+`reviews.csv` and `jobs.csv` share no key. The link is the matcher's decision, recorded in `results.csv`, not a foreign key in the data.
+
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ JOB : "has (inferred from name, email, phone)"
+    JOB ||--o{ REVIEW_MATCH : "0..n reviews"
+    REVIEW ||--o| REVIEW_MATCH : "0..1 job"
+
+    CUSTOMER {
+        string customer_name
+        string customer_email
+        string customer_phone
+    }
+    JOB {
+        string job_id PK
+        string service_type
+        string service_city
+        string job_status
+        datetime review_link_clicked_at
+    }
+    REVIEW {
+        string review_id PK
+        string author_name
+        string rating
+        datetime posted_at
+    }
+    REVIEW_MATCH {
+        string review_id FK
+        string job_id FK "blank when needs review or no match"
+        string confidence "high, medium, low, none"
+        string reasons
+    }
+```
+
+- **Reviews to jobs:** each review has at most one job. 31 of 40 reviews are matched, and 9 are not (5 need review, 4 have no match).
+- **Jobs to reviews:** a job can have several reviews. The 31 matches cover 29 distinct jobs. J003 and J029 each have two reviews.
+- **Customer:** there is no customer table. Job rows repeat customer details, and repeat customers are grouped by name, email or phone. Reviews have no customer fields, so they connect only through the job.
