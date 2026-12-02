@@ -467,12 +467,13 @@ def check_scoring(m):
 
 
 # Sample-specific decisions for the real reviews (job id, or None).
-EXPECTED_HIGH = {"R01": "J001", "R02": "J002", "R03": "J003", "R04": "J004", "R05": "J005", "R09": "J009",
+EXPECTED_HIGH = {"R01": "J001", "R02": "J002", "R04": "J004", "R05": "J005", "R09": "J009",
                  "R11": "J011", "R12": "J012", "R14": "J014", "R16": "J016", "R17": "J017", "R22": "J023",
-                 "R24": "J024", "R25": "J025", "R26": "J027", "R27": "J028", "R33": "J031",
+                 "R24": "J024", "R26": "J027", "R27": "J028", "R33": "J031",
                  "R34": "J032", "R36": "J034", "R39": "J036", "R40": "J038"}
 # review id: (job id, substrings that must all appear in the decision reasons, before the signal lines)
-EXPECTED_MEDIUM = {"R07": ("J003", ("score 50",)), "R08": ("J008", ("name partial", "identity is not an exact or close name match")), "R10": ("J010", ("name partial",)),
+EXPECTED_MEDIUM = {"R03": ("J003", ("too old",)), "R25": ("J025", ("too old",)),
+                   "R07": ("J003", ("score 50",)), "R08": ("J008", ("name partial", "identity is not an exact or close name match")), "R10": ("J010", ("name partial",)),
                    "R13": ("J013", ("stronger identity",)), "R15": ("J015", ("name partial",)), "R20": ("J020", ("name partial",)),
                    "R29": ("J029", ("contradicts", "link clicked after the review")),
                    "R35": ("J033", ("margin 15",)), "R37": ("J035", ("email local part",)),
@@ -652,7 +653,7 @@ def check_decisions(m):
     for d in out.values():
         totals[d["outcome"]] = totals.get(d["outcome"], 0) + 1
     expect("totals", totals, {"matched": 31, "needs review": 5, "no match": 4})
-    expect("high count", sum(1 for d in out.values() if d["confidence"] == "high"), 21)
+    expect("high count", sum(1 for d in out.values() if d["confidence"] == "high"), 19)
     return failures
 
 
@@ -683,10 +684,14 @@ def check_results(m):
     # Each row is exactly what decide() says: outcome, confidence, job, runner-up and the full reasons.
     for review, r in zip(reviews, rows):
         d = m.decide(review, jobs)
-        got = (r["outcome"], r["confidence"], r["job_id"], r["runner_up"], r["reasons"])
-        want = (d["outcome"], d["confidence"], d["job_id"] or "", d["runner_up"] or "", " | ".join(d["reasons"]))
-        if got != want:
+        got = (r["outcome"], r["confidence"], r["job_id"], r["runner_up"])
+        want = (d["outcome"], d["confidence"], d["job_id"] or "", d["runner_up"] or "")
+        if got != want or not r["reasons"].startswith(" | ".join(d["reasons"])):
             failures.append("results: %s row differs from decide(): got %r, wanted %r" % (r["review_id"], got, want))
+    # Two reviews on one job are flagged on both rows, and the confidence is not changed.
+    by_id = {r["review_id"]: r for r in rows}
+    if "shared job: also matched by R07" not in by_id["R03"]["reasons"] or "R03" not in by_id["R07"]["reasons"]:
+        failures.append("results: R03 and R07 share J003 but are not flagged")
     # A comma, quote and newline in a reason survive the CSV round trip.
     tricky = [dict(rows[0], reasons='a, "b"\nc | d')]
     buf = io.StringIO(newline="")

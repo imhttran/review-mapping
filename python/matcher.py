@@ -381,6 +381,11 @@ def decide(review, jobs, now=None):
     contradiction = next((text for _signal, pts, text in top["reasons"] if pts < 0 or text == CLICK_AFTER_REVIEW), None)
     if contradiction:
         causes.append("a signal contradicts the match (%s)" % contradiction)
+    clicked = {j["job_id"]: j["review_link_clicked_at"] for j in jobs}
+    if clicked[top["job_id"]] is not None and not any(signal == "click" for signal, _, _ in top["reasons"]):
+        # ponytail: a click older than the last click tier (7 days) earns nothing, so a stale click
+        # is weak evidence. Only the top candidate is checked.
+        causes.append("link clicked more than 7 days before the review, too old to count")
     if top["score"] < HIGH_SCORE:
         causes.append("score %d is under %d" % (top["score"], HIGH_SCORE))
     if second and margin < HIGH_MARGIN:
@@ -407,6 +412,16 @@ def result_rows(reviews, jobs, now=None):
             "job_id": d["job_id"] or "", "customer_name": customer.get(d["job_id"], ""),
             "runner_up": d["runner_up"] or "", "reasons": " | ".join(d["reasons"]),
         })
+    # A job claimed by two reviews is flagged, not downgraded: one job can have a Google and a
+    # Facebook review. Only matched rows have a job_id, so needs-review rows are skipped.
+    by_job = {}
+    for row in rows:
+        if row["job_id"]:
+            by_job.setdefault(row["job_id"], []).append(row["review_id"])
+    for row in rows:
+        others = [rid for rid in by_job.get(row["job_id"], []) if rid != row["review_id"]]
+        if others:
+            row["reasons"] += " | shared job: also matched by " + ", ".join(others)
     return rows
 
 
