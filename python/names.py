@@ -16,6 +16,7 @@ BUSINESS_SUFFIXES = {"inc", "llc", "ltd", "corp"}
 GENERATIONS = {"jr", "sr"}
 
 def levenshtein(a, b):
+    """Edit distance: how many single-letter inserts, deletes or substitutions turn a into b."""
     prev = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
         cur = [i]

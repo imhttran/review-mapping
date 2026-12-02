@@ -22,6 +22,7 @@ OFFERED_WORDS = ("plumb", "hvac", "electric", "roof", "remodel", "bathroom", "ki
 
 
 def _has_word(text, words):
+    """True if any of the words appears in text as a whole word."""
     return re.search(r"\b(?:%s)\b" % "|".join(re.escape(w) for w in words), text) is not None
 
 

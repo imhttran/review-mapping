@@ -29,6 +29,7 @@ def parse_ts(s):
 
 
 def _load(filename, ts_fields):
+    """Read a CSV from data/ and parse its timestamp columns. Blank becomes None."""
     with open(DATA / filename, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     for row in rows:
@@ -38,10 +39,12 @@ def _load(filename, ts_fields):
 
 
 def load_jobs():
+    """Load jobs.csv, with its timestamps parsed."""
     return _load("jobs.csv", ("job_started_at", "review_requested_at", "review_link_clicked_at"))
 
 
 def load_reviews():
+    """Load reviews.csv, with posted_at parsed."""
     return _load("reviews.csv", ("posted_at",))
 
 
@@ -85,6 +88,7 @@ def result_rows(reviews, jobs, now=None):
 
 
 def write_results(path=RESULTS_PATH):
+    """Write results.csv and no_match.csv from the current matcher output."""
     rows = result_rows(load_reviews(), load_jobs())
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=RESULT_COLUMNS)
@@ -99,6 +103,7 @@ def write_results(path=RESULTS_PATH):
 
 
 def main():
+    """Run the matcher and print a count of each outcome."""
     rows = write_results()
     counts = {}
     for r in rows:
