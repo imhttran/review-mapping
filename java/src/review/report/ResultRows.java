@@ -23,7 +23,11 @@ public final class ResultRows {
         return job == null || job.customerPhone() == null ? "" : job.customerPhone().strip();
     }
 
-    /** One row per review, in input order. Shared jobs are flagged on every row that claims them. */
+    /**
+     * One row per review, in input order. Shared jobs are flagged on every row that claims them, not
+     * downgraded: one job can have reviews from several sites or from several people in a household
+     * (PRD R8). Only matched rows have a job ID, so needs-review rows are skipped.
+     */
     public static List<Row> build(List<Review> reviews, List<Job> jobs, Instant now) {
         Map<String, Job> jobsById = new HashMap<>();
         for (Job j : jobs) jobsById.put(j.jobId(), j);

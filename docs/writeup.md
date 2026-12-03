@@ -13,7 +13,7 @@ The two CSVs share no key. A review links to at most one job, and a job can have
 For each review:
 
 1. **Junk filter.** Test reviews ("test review"), placeholder authors ("John Doe"), reviews posted in the future, and reviews about a service we don't offer (painting) get *no match* with a reason.
-2. **Rule out impossible jobs.** A job that hadn't started when the review was posted is never a candidate (PRD R3). Cancelled, estimate-only and in-progress jobs stay candidates (R6).
+2. **Rule out impossible jobs.** A job that hadn't started when the review was posted is never a candidate (PRD R3). Cancelled, estimate-only and in-progress jobs stay eligible (R6).
 3. **Score every remaining job.** Each signal adds points and a reason:
 
 | Signal | Points |
@@ -53,7 +53,7 @@ All 40 reviews have exactly one outcome and a reason (PRD R1, R2). The tests pas
 
 | Review | Outcome | What it shows |
 | --- | --- | --- |
-| **R13** Carlos Mendoza | Medium, J013 "Carlos Mendoza Ruiz" | J013 has only a close name (+30) but a click 26.5h earlier and a matching electrical service. The better name match, J075, is a plumbing job and loses 30 points. Timing and service beat name, and the medium flags that a runner-up had the stronger name. |
+| **R13** Carlos Mendoza | Medium, J013 "Carlos Mendoza Ruiz" | J013 has only a close name (+30) but a click 26.5h earlier and a matching electrical service. The better name match, J075, is a plumbing job and loses 30 points. Timing and service beat name, and the medium flags that a runner-up had the stronger name. Without the service points J013 would still lead, 55 to 40, but with less to support it. |
 | **R18** John Smith, **R21** Daniel Kim | Needs review | Repeat customers with the same exact name. R18's J018 scores 75 against J019's 65 (clicks at 3.0h and 25.5h). Ten points is too close to call, so a person decides. |
 | **R19** Patricia Nguyen | Needs review | J040 scores 65 and J039 scores 55. J039 has a click 0.2h before the review but its service doesn't match the text. A strong signal pointing at a weaker job is exactly when not to force a pick. |
 | **R29** Brian Wright | Medium, J029 | The name is exact and the service matches, but the link was clicked *after* the review was posted. That contradiction keeps it at medium. |
@@ -66,7 +66,7 @@ All 40 reviews have exactly one outcome and a reason (PRD R1, R2). The tests pas
 
 ## Limits
 
-- **The thresholds and weights were chosen after looking at the scores of these 40 reviews, with no labels.** The 19/12/5/4 split looks good here by construction. "High" is not proven correct.
+- **The thresholds and weights were chosen after looking at the scores of these 40 reviews, with no labels.** The 19/12/5/4 split looks good here by construction. "High" is not proven correct. The review margin is the most sensitive threshold; see [threshold_sensitivity.md](findings/threshold_sensitivity.md).
 - **Service keywords are a short list**, and they match word beginnings, so unrelated words can hit them (R34 above). A classifier would be the upgrade.
 - **5 of 40 reviews (12.5%) go to a person.** PRD open question 1 asks whether about 10% is acceptable. A tighter margin would shrink the queue and let R18, R19 and R21 through as matched. That is a business decision, not a coding one.
 - **Two pairs of reviews resolve to one job each** (R03/R07 and R29/R38). The matcher flags both rows of each pair with `shared job: also matched by …` and does not change their confidence. The PRD allows two reviews of one job, but a person should confirm.

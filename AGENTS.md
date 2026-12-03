@@ -44,8 +44,9 @@ The CSVs and the exercise prompt live in `data/` (alongside an exploratory `anal
 
 ## Conventions
 
+- The domain glossary is [docs/GLOSSARY.md](docs/GLOSSARY.md) (there is none at the root). Use its terms, and update it there.
 - Python 3 standard library only. No new dependencies.
 - The matcher is `python/matcher.py`, with one module per phase in `python/` (`names.py`, `filters.py`, `scoring.py`, `decision.py`). One test script, `python/test_matcher.py`, run with `python3 python/test_matcher.py` or `python3 -m unittest` from the project root. Keep matching rules readable and explainable over clever.
 - A Java port of the matcher lives in `java/` (`java/src/review/`, `java/test/review/`). It is a reference port: same rules and same outputs as `python/`, and it must stay in step with it. How to run it and how it maps to the Python is in [docs/java_port.md](docs/java_port.md).
-- Every review gets either a job ID with a confidence level and a reason, or an explicit "no match" with a reason. Leaving a review unmatched is a valid result. Never force a match.
+- Every review gets exactly one outcome with a confidence level and a reason: a matched job ID, _needs review_ (candidates too close to call) or an explicit "no match". Leaving a review unmatched is a valid result. Never force a match.
 - Keep one small assertion-based check covering the tricky cases (for example, timing beating an exact name match).

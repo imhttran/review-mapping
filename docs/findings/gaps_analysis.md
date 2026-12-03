@@ -23,6 +23,7 @@ Status: **Open**, **Partly done**, or **Done** (checked in the repo).
 | G14 | `co` is dropped as a business suffix, so a surname Co would be stripped | Low | Done | Removed `co` from `BUSINESS_SUFFIXES`. `Acme Co` no longer matches `Acme`, and the test pins it | —      |
 | G15 | `test_matcher.py` is about 770 lines in one file | Info | Deferred | Keep one file: the README, `AGENTS.md` and the mutation check all name it. Split only if it keeps growing | —      |
 | G16 | Helpers and loaders had no docstrings | Low | Done | One-line docstrings added to `levenshtein`, `_has_word`, `_load`, `load_jobs`, `load_reviews`, `write_results`, `main` | —      |
+| G17 | `results.csv` has no score column, so medium rows often need the signal points added by hand | Low | Open | Add `score` and `margin` columns in Python and Java, labeled as ranking scores, not probabilities | S / M |
 
 ## Details
 

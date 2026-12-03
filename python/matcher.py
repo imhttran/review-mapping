@@ -74,8 +74,9 @@ def result_rows(reviews, jobs, now=None):
             "job_id": d["job_id"] or "", "customer_id": customer_id(job), "customer_name": job.get("customer_name", ""),
             "runner_up": d["runner_up"] or "", "reasons": " | ".join(d["reasons"]),
         })
-    # A job claimed by two reviews is flagged, not downgraded: one job can have a Google and a
-    # Facebook review. Only matched rows have a job_id, so needs-review rows are skipped.
+    # A job claimed by two reviews is flagged, not downgraded: one job can have reviews from several
+    # sites or from several people in a household (PRD R8). Only matched rows have a job_id, so
+    # needs-review rows are skipped.
     by_job = {}
     for row in rows:
         if row["job_id"]:

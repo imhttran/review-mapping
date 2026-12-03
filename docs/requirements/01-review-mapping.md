@@ -22,7 +22,7 @@ We need to know **which job (and customer) each review is about**, to credit the
 - **R3:** Never match a review to a job that hadn't started when the review was posted.
 - **R4:** _(Not used. IDs stay as they are so references to R5–R10 in the writeup and code remain valid.)_
 - **R5:** Tolerate messy names: accents, hyphens, initials, nicknames, swapped order, business suffixes, typos.
-- **R6:** Cancelled, estimate-only and in-progress jobs stay candidates. Unhappy and estimate-only customers do leave reviews.
+- **R6:** Cancelled, estimate-only and in-progress jobs stay eligible. Unhappy and estimate-only customers do leave reviews.
 - **R8:** Allow more than one review per job (several sites, or several people in a household).
 
 **Should**
